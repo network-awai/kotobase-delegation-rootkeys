@@ -17,6 +17,12 @@ export namespace registerRotationKey {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -59,17 +65,23 @@ export namespace registerRotationKey {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     predecessorDigest: {
       displayName: 'PredecessorDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    rotationTimestamp: {
-      displayName: 'RotationTimestamp';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     signature: {
       displayName: 'Signature';
@@ -92,10 +104,12 @@ export namespace registerRotationKey {
   };
 
   /**
-   * Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain.
+   * Register a new delegation root key in the rotation chain, verifying its signature against the predecessor.
    */
   export interface Params {
     readonly adrReference?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -111,9 +125,11 @@ export namespace registerRotationKey {
 
     readonly keyDigest: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly predecessorDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly rotationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly signature: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +141,7 @@ export namespace registerRotationKey {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain.
+     * Register a new delegation root key in the rotation chain, verifying its signature against the predecessor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerRotationKey.Params,
@@ -140,13 +156,14 @@ export namespace registerRotationKey {
 }
 
 /**
- * Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain.
+ * Register a new delegation root key in the rotation chain, verifying its signature against the predecessor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [adrReference]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -154,8 +171,9 @@ export namespace registerRotationKey {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isGenesis]
  * @param {ActionParam.PrimitiveType<"string">} keyDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} predecessorDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [rotationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} signature
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +181,7 @@ export namespace registerRotationKey {
 export interface registerRotationKey extends ActionDefinition<registerRotationKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerRotationKey';
-    description: 'Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain.';
+    description: 'Register a new delegation root key in the rotation chain, verifying its signature against the predecessor.';
     displayName: 'Register Rotation Key';
     modifiedEntities: {
       DelegationRootKey: {

@@ -3,7 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { DelegationRootKey } from './DelegationRootKey.js';
 import type { TipRecord } from './TipRecord.js';
-import type { KeyArtifact } from './KeyArtifact.js';
+import type { PublishedMirror } from './PublishedMirror.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,7 +19,9 @@ import type {
 
 export namespace RotationChain {
   export type PropertyKeys =
-    | 'chainLabel'
+    | 'canonicalTargetId'
+    | 'chainDigest'
+    | 'chainLength'
     | 'createdAt'
     | 'currentTipDigest'
     | 'egressPermitted'
@@ -27,24 +29,37 @@ export namespace RotationChain {
     | 'executionMode'
     | 'genesisDigest'
     | 'governanceStatus'
-    | 'lastRotationTimestamp'
-    | 'recordCount'
+    | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly artifactBelongsToChain: $SingleLinkAccessor<KeyArtifact>;
-    readonly chainContainsKey: DelegationRootKey.ObjectSet;
-    readonly chainTipPointsTo: TipRecord.ObjectSet;
+    readonly publishedMirror: $SingleLinkAccessor<PublishedMirror>;
+    readonly rootKeys: DelegationRootKey.ObjectSet;
+    readonly tipRecord: TipRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChainLabel'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chainLabel: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChainDigest'
+     */
+    readonly chainDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChainLength'
+     */
+    readonly chainLength: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -90,15 +105,21 @@ export namespace RotationChain {
     /**
      *   property status: active
      *
-     *   display name: 'LastRotationTimestamp'
+     *   display name: 'LastVerifiedAt'
      */
-    readonly lastRotationTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +162,7 @@ export interface RotationChain extends $ObjectTypeDefinition {
     strictProps: RotationChain.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RotationChain';
-    description: 'An ordered, append-only sequence of delegation root keys forming a single delegation lineage, anchored at a genesis key.';
+    description: 'An ordered sequence of delegation root keys forming a single cryptographic rotation lineage.';
     displayName: 'Rotation Chain';
     icon: {
       type: 'blueprint';
@@ -150,15 +171,15 @@ export interface RotationChain extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      artifactBelongsToChain: $ObjectMetadata.Link<KeyArtifact, false>;
-      chainContainsKey: $ObjectMetadata.Link<DelegationRootKey, true>;
-      chainTipPointsTo: $ObjectMetadata.Link<TipRecord, true>;
+      publishedMirror: $ObjectMetadata.Link<PublishedMirror, false>;
+      rootKeys: $ObjectMetadata.Link<DelegationRootKey, true>;
+      tipRecord: $ObjectMetadata.Link<TipRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,9 +188,21 @@ export interface RotationChain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChainLabel'
+       *   display name: 'CanonicalTargetId'
        */
-      chainLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChainDigest'
+       */
+      chainDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChainLength'
+       */
+      chainLength: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,15 +248,21 @@ export interface RotationChain extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastRotationTimestamp'
+       *   display name: 'LastVerifiedAt'
        */
-      lastRotationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordCount'
+       *   display name: 'OntologyVerificationState'
        */
-      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

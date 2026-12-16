@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace pinGenesisKey {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,41 @@ export namespace pinGenesisKey {
       nullable: false;
       type: 'string';
     };
-    fetchEndpoint: {
-      displayName: 'FetchEndpoint';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    pinnedGenesisDigest: {
-      displayName: 'PinnedGenesisDigest';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pinnedDigest: {
+      displayName: 'PinnedDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    pinTimestamp: {
-      displayName: 'PinTimestamp';
+    pinSetAt: {
+      displayName: 'PinSetAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace pinGenesisKey {
   };
 
   /**
-   * Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification.
+   * Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly edgeNodeId: ActionParam.PrimitiveType<'string'>;
@@ -99,15 +113,17 @@ export namespace pinGenesisKey {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fetchEndpoint?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pinnedGenesisDigest: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly pinTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly pinnedDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly pinSetAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace pinGenesisKey {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification.
+     * Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: pinGenesisKey.Params,
@@ -132,29 +148,31 @@ export namespace pinGenesisKey {
 }
 
 /**
- * Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification.
+ * Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} edgeNodeId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [fetchEndpoint]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} pinnedGenesisDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} pinTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pinnedDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} pinSetAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface pinGenesisKey extends ActionDefinition<pinGenesisKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'pinGenesisKey';
-    description: "Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification.";
+    description: 'Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification.';
     displayName: 'Pin Genesis Key';
     modifiedEntities: {
       EdgePin: {

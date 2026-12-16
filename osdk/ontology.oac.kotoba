@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/kotobase-delegation-rootkeys")
   (:iri-base "https://itonami.cloud/ns/kotobase-delegation-rootkeys#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kotobase-delegation-rootkeys/DelegationRootKey
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/keyDigest :kotobase-delegation-rootkeys/predecessorDigest :kotobase-delegation-rootkeys/signature :kotobase-delegation-rootkeys/rotationTimestamp :kotobase-delegation-rootkeys/isGenesis :kotobase-delegation-rootkeys/adrReference])
-    (:invariant "A genesis key digest is immutable once pinned; only the chain above it may rotate.")
-    (:meaning "Trust anchor for the delegation chain"))
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/keyDigest :kotobase-delegation-rootkeys/predecessorDigest :kotobase-delegation-rootkeys/signature :kotobase-delegation-rootkeys/adrReference :kotobase-delegation-rootkeys/isGenesis])
+    (:invariant "A genesis key must be the first key in the chain and its digest must match the pinned value at every edge.")
+    (:meaning "Trust anchor for the rotation chain — the genesis key digest that an edge pins to establish verifiable authority."))
 
   (class :kotobase-delegation-rootkeys/RotationChain
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/chainLabel :kotobase-delegation-rootkeys/genesisDigest :kotobase-delegation-rootkeys/currentTipDigest :kotobase-delegation-rootkeys/recordCount :kotobase-delegation-rootkeys/lastRotationTimestamp])
-    (:invariant "Every key record must name its predecessor's digest and carry a valid signature from that predecessor.")
-    (:meaning "Structural integrity of the rotation chain"))
-
-  (class :kotobase-delegation-rootkeys/PublishedMirror
-    (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
-    (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/mirrorUrl :kotobase-delegation-rootkeys/sourceRepository :kotobase-delegation-rootkeys/isReachable :kotobase-delegation-rootkeys/lastSyncTimestamp :kotobase-delegation-rootkeys/stalenessThresholdSeconds])
-    (:invariant "A mirror may serve stale or withheld records but cannot introduce or modify key material.")
-    (:meaning "Public distribution layer for delegation records"))
-
-  (class :kotobase-delegation-rootkeys/EdgePin
-    (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
-    (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/pinnedGenesisDigest :kotobase-delegation-rootkeys/edgeNodeId :kotobase-delegation-rootkeys/pinTimestamp :kotobase-delegation-rootkeys/isVerified :kotobase-delegation-rootkeys/fetchEndpoint])
-    (:invariant "An edge trusts only the genesis digest it pinned; all subsequent keys are verified through the chain, not by location.")
-    (:meaning "Edge-side trust establishment via genesis pinning"))
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/chainDigest :kotobase-delegation-rootkeys/genesisDigest :kotobase-delegation-rootkeys/currentTipDigest :kotobase-delegation-rootkeys/chainLength :kotobase-delegation-rootkeys/lastVerifiedAt])
+    (:invariant "Every key's predecessorDigest must match the keyDigest of the immediately preceding key in the chain.")
+    (:meaning "Cryptographic binding between consecutive keys — each key is signed by the key its predecessor committed to."))
 
   (class :kotobase-delegation-rootkeys/TipRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/tipDigest :kotobase-delegation-rootkeys/isSigned :kotobase-delegation-rootkeys/fetchedTimestamp :kotobase-delegation-rootkeys/chainPosition])
-    (:invariant "The tip record is a non-authoritative hint; its digest must be confirmed by walking the signed chain.")
-    (:meaning "Unsigned pointer to the current chain head"))
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/tipDigest :kotobase-delegation-rootkeys/tipSignature :kotobase-delegation-rootkeys/promotedAt :kotobase-delegation-rootkeys/isPromoted])
+    (:invariant "A mirror may serve stale or withheld records but cannot introduce a key not present in the signed chain.")
+    (:meaning "Public availability layer — a mirror adds availability but never authority, since location is not the authority."))
 
   (class :kotobase-delegation-rootkeys/KeyArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-delegation-rootkeys/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kotobase-delegation-rootkeys/entityId)
-    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/contentDigest :kotobase-delegation-rootkeys/artifactPath :kotobase-delegation-rootkeys/artifactFormat :kotobase-delegation-rootkeys/sizeBytes :kotobase-delegation-rootkeys/isTip])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An individual EDN artifact file in the delegation rootkeys manifest, identified by its SHA-256 content digest."))
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/artifactDigest :kotobase-delegation-rootkeys/filePath :kotobase-delegation-rootkeys/format :kotobase-delegation-rootkeys/sizeBytes :kotobase-delegation-rootkeys/publishedAt])
+    (:invariant "A tip can only be promoted if its signature is valid and its predecessorDigest matches the current chain tip.")
+    (:meaning "State transition for the current tip — promotes a new key as the active tip of the rotation chain."))
 
-  (relation :kotobase-delegation-rootkeys/chainContainsKey
+  (class :kotobase-delegation-rootkeys/PublishedMirror
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-delegation-rootkeys/entityId)
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/mirrorUrl :kotobase-delegation-rootkeys/sourceRepository :kotobase-delegation-rootkeys/syncedAt :kotobase-delegation-rootkeys/isSynced])
+    (:invariant "Egress is permitted only when the egressPermitted flag is true and the governance context is validated.")
+    (:meaning "Network egress policy gate — controls whether outbound connections are permitted per Green-Cross ADR-2608130100."))
+
+  (class :kotobase-delegation-rootkeys/EdgePin
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-delegation-rootkeys/entityId)
+    (:required [:kotobase-delegation-rootkeys/entityId :kotobase-delegation-rootkeys/pinnedDigest :kotobase-delegation-rootkeys/edgeNodeId :kotobase-delegation-rootkeys/pinSetAt :kotobase-delegation-rootkeys/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A pinned genesis key digest at an edge node, establishing the trust anchor for key verification."))
+
+  (relation :kotobase-delegation-rootkeys/containsRootKey
     (:from :kotobase-delegation-rootkeys/RotationChain)
     (:to :kotobase-delegation-rootkeys/DelegationRootKey)
     (:foreign-key :kotobase-delegation-rootkeys/entityId))
 
-  (relation :kotobase-delegation-rootkeys/mirrorHostsArtifact
-    (:from :kotobase-delegation-rootkeys/PublishedMirror)
-    (:to :kotobase-delegation-rootkeys/KeyArtifact)
-    (:foreign-key :kotobase-delegation-rootkeys/entityId))
-
-  (relation :kotobase-delegation-rootkeys/edgePinsGenesis
-    (:from :kotobase-delegation-rootkeys/EdgePin)
-    (:to :kotobase-delegation-rootkeys/DelegationRootKey)
-    (:foreign-key :kotobase-delegation-rootkeys/entityId))
-
-  (relation :kotobase-delegation-rootkeys/chainTipPointsTo
+  (relation :kotobase-delegation-rootkeys/pointsToTip
     (:from :kotobase-delegation-rootkeys/RotationChain)
     (:to :kotobase-delegation-rootkeys/TipRecord)
     (:foreign-key :kotobase-delegation-rootkeys/entityId))
 
-  (relation :kotobase-delegation-rootkeys/artifactBelongsToChain
-    (:from :kotobase-delegation-rootkeys/KeyArtifact)
+  (relation :kotobase-delegation-rootkeys/hostsArtifact
+    (:from :kotobase-delegation-rootkeys/PublishedMirror)
+    (:to :kotobase-delegation-rootkeys/KeyArtifact)
+    (:foreign-key :kotobase-delegation-rootkeys/entityId))
+
+  (relation :kotobase-delegation-rootkeys/pinsGenesisKey
+    (:from :kotobase-delegation-rootkeys/EdgePin)
+    (:to :kotobase-delegation-rootkeys/DelegationRootKey)
+    (:foreign-key :kotobase-delegation-rootkeys/entityId))
+
+  (relation :kotobase-delegation-rootkeys/mirrorsChain
+    (:from :kotobase-delegation-rootkeys/PublishedMirror)
     (:to :kotobase-delegation-rootkeys/RotationChain)
     (:foreign-key :kotobase-delegation-rootkeys/entityId))
 
-  (action :kotobase-delegation-rootkeys/register-rotation-key
-    (:target :kotobase-delegation-rootkeys/DelegationRootKey)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain."))
+  (cross-relation :kotobase-delegation-rootkeys/kotobaseDelegationRootkeysToRepositoryAnchor
+    (:from :kotobase-delegation-rootkeys/DelegationRootKey)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kotobase-delegation-rootkeys/repositoryAnchorId))
 
-  (action :kotobase-delegation-rootkeys/verify-chain-integrity
-    (:target :kotobase-delegation-rootkeys/RotationChain)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity."))
+  (cross-relation :kotobase-delegation-rootkeys/kotobaseDelegationRootkeysToCanonicalParent
+    (:from :kotobase-delegation-rootkeys/DelegationRootKey)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kotobase-delegation-rootkeys/canonicalTargetId))
 
   (action :kotobase-delegation-rootkeys/pin-genesis-key
     (:target :kotobase-delegation-rootkeys/EdgePin)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification."))
-
-  (action :kotobase-delegation-rootkeys/sync-mirror-artifacts
-    (:target :kotobase-delegation-rootkeys/PublishedMirror)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Fetch and compare artifacts from the published mirror against the source manifest, updating reachability and staleness status."))
+    (:meaning "Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification."))
 
   (action :kotobase-delegation-rootkeys/promote-tip-record
     (:target :kotobase-delegation-rootkeys/TipRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position."))
+    (:meaning "Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest."))
+
+  (action :kotobase-delegation-rootkeys/register-rotation-key
+    (:target :kotobase-delegation-rootkeys/DelegationRootKey)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new delegation root key in the rotation chain, verifying its signature against the predecessor."))
+
+  (action :kotobase-delegation-rootkeys/sync-mirror-artifacts
+    (:target :kotobase-delegation-rootkeys/PublishedMirror)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronize key artifacts from the source repository to the published mirror, updating sync state."))
+
+  (action :kotobase-delegation-rootkeys/verify-chain-integrity
+    (:target :kotobase-delegation-rootkeys/RotationChain)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding."))
 
 )
