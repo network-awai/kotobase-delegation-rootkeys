@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PublishedMirror } from './PublishedMirror.js';
-import type { RotationChain } from './RotationChain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,43 +17,39 @@ import type {
 
 export namespace KeyArtifact {
   export type PropertyKeys =
-    | 'artifactFormat'
-    | 'artifactPath'
-    | 'contentDigest'
+    | 'artifactDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'filePath'
+    | 'format'
     | 'governanceStatus'
-    | 'isTip'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'sizeBytes'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly artifactBelongsToChain: RotationChain.ObjectSet;
-    readonly mirrorHostsArtifact: $SingleLinkAccessor<PublishedMirror>;
+    readonly publishedMirror: $SingleLinkAccessor<PublishedMirror>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactFormat'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactFormat: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly artifactPath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContentDigest'
-     */
-    readonly contentDigest: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +77,39 @@ export namespace KeyArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'FilePath'
+     */
+    readonly filePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Format'
+     */
+    readonly format: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsTip'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isTip: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface KeyArtifact extends $ObjectTypeDefinition {
     strictProps: KeyArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KeyArtifact';
-    description: 'An individual EDN artifact file in the delegation rootkeys manifest, identified by its SHA-256 content digest.';
+    description: 'A published key artifact file (EDN) stored in the mirror repository, identified by its content digest.';
     displayName: 'Key Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface KeyArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      artifactBelongsToChain: $ObjectMetadata.Link<RotationChain, true>;
-      mirrorHostsArtifact: $ObjectMetadata.Link<PublishedMirror, false>;
+      publishedMirror: $ObjectMetadata.Link<PublishedMirror, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +182,15 @@ export interface KeyArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactFormat'
+       *   display name: 'ArtifactDigest'
        */
-      artifactFormat: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactPath'
+       *   display name: 'CanonicalTargetId'
        */
-      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContentDigest'
-       */
-      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +218,39 @@ export interface KeyArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FilePath'
+       */
+      filePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Format'
+       */
+      format: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsTip'
+       *   display name: 'OntologyVerificationState'
        */
-      isTip: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

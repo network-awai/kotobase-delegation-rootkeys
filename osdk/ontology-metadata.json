@@ -2,7 +2,7 @@
   "actionTypes": {
     "pin-genesis-key": {
       "apiName": "pin-genesis-key",
-      "description": "Pin a genesis key digest to an edge node, establishing the trust anchor for that edge's delegation verification.",
+      "description": "Pin a genesis key digest at an edge node, establishing the trust anchor for rotation chain verification.",
       "displayName": "Pin Genesis Key",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -74,15 +83,6 @@
             }
           }
         },
-        "fetchEndpoint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FetchEndpoint",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -118,31 +118,49 @@
             }
           }
         },
-        "isVerified": {
+        "isActive": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "pinTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PinTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "pinnedGenesisDigest": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PinnedGenesisDigest",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pinSetAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PinSetAt",
           "required": true,
+          "typeClasses": []
+        },
+        "pinnedDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PinnedDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,7 +187,7 @@
     },
     "promote-tip-record": {
       "apiName": "promote-tip-record",
-      "description": "Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position.",
+      "description": "Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest.",
       "displayName": "Promote Tip Record",
       "operations": [
         {
@@ -178,12 +196,12 @@
         }
       ],
       "parameters": {
-        "chainPosition": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChainPosition",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -241,15 +259,6 @@
             }
           }
         },
-        "fetchedTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FetchedTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -285,13 +294,40 @@
             }
           }
         },
-        "isSigned": {
+        "isPromoted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSigned",
+          "displayName": "IsPromoted",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "promotedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PromotedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "tipDigest": {
@@ -300,6 +336,15 @@
           },
           "description": "",
           "displayName": "TipDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "tipSignature": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TipSignature",
           "required": true,
           "typeClasses": []
         },
@@ -327,7 +372,7 @@
     },
     "register-rotation-key": {
       "apiName": "register-rotation-key",
-      "description": "Register a new delegation root key record in the rotation chain, validating that the predecessor digest and signature are consistent with the existing chain.",
+      "description": "Register a new delegation root key in the rotation chain, verifying its signature against the predecessor.",
       "displayName": "Register Rotation Key",
       "operations": [
         {
@@ -342,6 +387,15 @@
           },
           "description": "",
           "displayName": "AdrReference",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -452,6 +506,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "predecessorDigest": {
           "dataType": {
             "type": "string"
@@ -461,12 +524,12 @@
           "required": true,
           "typeClasses": []
         },
-        "rotationTimestamp": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RotationTimestamp",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +566,7 @@
     },
     "sync-mirror-artifacts": {
       "apiName": "sync-mirror-artifacts",
-      "description": "Fetch and compare artifacts from the published mirror against the source manifest, updating reachability and staleness status.",
+      "description": "Synchronize key artifacts from the source repository to the published mirror, updating sync state.",
       "displayName": "Sync Mirror Artifacts",
       "operations": [
         {
@@ -512,6 +575,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -601,21 +673,12 @@
             }
           }
         },
-        "isReachable": {
+        "isSynced": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsReachable",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastSyncTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncTimestamp",
+          "displayName": "IsSynced",
           "required": false,
           "typeClasses": []
         },
@@ -628,6 +691,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourceRepository": {
           "dataType": {
             "type": "string"
@@ -637,13 +718,13 @@
           "required": true,
           "typeClasses": []
         },
-        "stalenessThresholdSeconds": {
+        "syncedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "StalenessThresholdSeconds",
-          "required": false,
+          "displayName": "SyncedAt",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +751,7 @@
     },
     "verify-chain-integrity": {
       "apiName": "verify-chain-integrity",
-      "description": "Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity.",
+      "description": "Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding.",
       "displayName": "Verify Chain Integrity",
       "operations": [
         {
@@ -679,13 +760,31 @@
         }
       ],
       "parameters": {
-        "chainLabel": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ChainLabel",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chainDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChainDigest",
           "required": true,
+          "typeClasses": []
+        },
+        "chainLength": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ChainLength",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -795,21 +894,30 @@
             }
           }
         },
-        "lastRotationTimestamp": {
+        "lastVerifiedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRotationTimestamp",
+          "displayName": "LastVerifiedAt",
           "required": false,
           "typeClasses": []
         },
-        "recordCount": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RecordCount",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -838,117 +946,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/kotobase-delegation-rootkeys under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DelegationRootKey": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,21 +1057,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "chainContainsKey",
+          "apiName": "rotationChain",
           "cardinality": "ONE",
-          "displayName": "chainContainsKey",
+          "displayName": "rotationChain",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RotationChain.chain-contains-key.DelegationRootKey",
+          "linkTypeRid": "ri.RotationChain.contains-root-key.DelegationRootKey",
           "objectTypeApiName": "RotationChain",
           "status": "ACTIVE"
         },
         {
-          "apiName": "edgePinsGenesis",
+          "apiName": "edgePins",
           "cardinality": "ONE",
-          "displayName": "edgePinsGenesis",
+          "displayName": "edgePins",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EdgePin.edge-pins-genesis.DelegationRootKey",
+          "linkTypeRid": "ri.EdgePin.pins-genesis-key.DelegationRootKey",
           "objectTypeApiName": "EdgePin",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotobase-delegation-rootkeys-to-repository-anchor.DelegationRootKey",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotobase-delegation-rootkeys-to-canonical-parent.DelegationRootKey",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -979,7 +1097,7 @@
         "aliases": [],
         "apiName": "DelegationRootKey",
         "datasources": [],
-        "description": "A cryptographic root key in the biscuit delegation chain, identified by its SHA-256 digest. Each key is signed by its predecessor and names the predecessor's digest, forming an app",
+        "description": "A biscuit delegation root key record identified by its SHA-256 digest, representing a single entry in the rotation chain.",
         "displayName": "Delegation Root Key",
         "icon": {
           "color": "#2D72D2",
@@ -995,6 +1113,18 @@
             },
             "displayName": "AdrReference",
             "rid": "ri.DelegationRootKey.adrReference",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DelegationRootKey.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1085,6 +1215,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DelegationRootKey.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "predecessorDigest": {
             "dataType": {
               "type": "string"
@@ -1097,12 +1239,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rotationTimestamp": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RotationTimestamp",
-            "rid": "ri.DelegationRootKey.rotationTimestamp",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DelegationRootKey.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1155,7 +1297,7 @@
     "EdgePin": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1164,10 +1306,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "edgePinsGenesis",
+          "apiName": "pinnedRootKey",
           "cardinality": "MANY",
-          "displayName": "edgePinsGenesis",
-          "linkTypeRid": "ri.EdgePin.edge-pins-genesis.DelegationRootKey",
+          "displayName": "pinnedRootKey",
+          "linkTypeRid": "ri.EdgePin.pins-genesis-key.DelegationRootKey",
           "objectTypeApiName": "DelegationRootKey",
           "status": "ACTIVE"
         }
@@ -1176,7 +1318,7 @@
         "aliases": [],
         "apiName": "EdgePin",
         "datasources": [],
-        "description": "A pinned genesis key digest held by an edge node. The edge pins only the genesis value, not the current key, enabling safe rotation without config changes.",
+        "description": "A pinned genesis key digest at an edge node, establishing the trust anchor for key verification.",
         "displayName": "Edge Pin",
         "icon": {
           "color": "#2D72D2",
@@ -1186,6 +1328,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EdgePin.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1246,18 +1400,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fetchEndpoint": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FetchEndpoint",
-            "rid": "ri.EdgePin.fetchEndpoint",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1270,36 +1412,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.EdgePin.isVerified",
+            "displayName": "IsActive",
+            "rid": "ri.EdgePin.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pinTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "PinTimestamp",
-            "rid": "ri.EdgePin.pinTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "pinnedGenesisDigest": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PinnedGenesisDigest",
-            "rid": "ri.EdgePin.pinnedGenesisDigest",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EdgePin.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pinSetAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PinSetAt",
+            "rid": "ri.EdgePin.pinSetAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pinnedDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PinnedDigest",
+            "rid": "ri.EdgePin.pinnedDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EdgePin.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1340,7 +1506,7 @@
     "KeyArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1349,20 +1515,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "mirrorHostsArtifact",
+          "apiName": "publishedMirror",
           "cardinality": "ONE",
-          "displayName": "mirrorHostsArtifact",
+          "displayName": "publishedMirror",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PublishedMirror.mirror-hosts-artifact.KeyArtifact",
+          "linkTypeRid": "ri.PublishedMirror.hosts-artifact.KeyArtifact",
           "objectTypeApiName": "PublishedMirror",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "artifactBelongsToChain",
-          "cardinality": "MANY",
-          "displayName": "artifactBelongsToChain",
-          "linkTypeRid": "ri.KeyArtifact.artifact-belongs-to-chain.RotationChain",
-          "objectTypeApiName": "RotationChain",
           "status": "ACTIVE"
         }
       ],
@@ -1370,7 +1528,7 @@
         "aliases": [],
         "apiName": "KeyArtifact",
         "datasources": [],
-        "description": "An individual EDN artifact file in the delegation rootkeys manifest, identified by its SHA-256 content digest.",
+        "description": "A published key artifact file (EDN) stored in the mirror repository, identified by its content digest.",
         "displayName": "Key Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1380,36 +1538,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "artifactFormat": {
+          "artifactDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactFormat",
-            "rid": "ri.KeyArtifact.artifactFormat",
+            "displayName": "ArtifactDigest",
+            "rid": "ri.KeyArtifact.artifactDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "artifactPath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactPath",
-            "rid": "ri.KeyArtifact.artifactPath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "contentDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ContentDigest",
-            "rid": "ri.KeyArtifact.contentDigest",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KeyArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1464,6 +1610,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "filePath": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FilePath",
+            "rid": "ri.KeyArtifact.filePath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "format": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Format",
+            "rid": "ri.KeyArtifact.format",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1476,12 +1646,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isTip": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsTip",
-            "rid": "ri.KeyArtifact.isTip",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KeyArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "publishedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublishedAt",
+            "rid": "ri.KeyArtifact.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KeyArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1534,7 +1728,7 @@
     "PublishedMirror": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1543,11 +1737,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "mirrorHostsArtifact",
+          "apiName": "keyArtifacts",
           "cardinality": "MANY",
-          "displayName": "mirrorHostsArtifact",
-          "linkTypeRid": "ri.PublishedMirror.mirror-hosts-artifact.KeyArtifact",
+          "displayName": "keyArtifacts",
+          "linkTypeRid": "ri.PublishedMirror.hosts-artifact.KeyArtifact",
           "objectTypeApiName": "KeyArtifact",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "mirroredChains",
+          "cardinality": "MANY",
+          "displayName": "mirroredChains",
+          "linkTypeRid": "ri.PublishedMirror.mirrors-chain.RotationChain",
+          "objectTypeApiName": "RotationChain",
           "status": "ACTIVE"
         }
       ],
@@ -1555,7 +1757,7 @@
         "aliases": [],
         "apiName": "PublishedMirror",
         "datasources": [],
-        "description": "A public HTTPS mirror of a private delegation rootkeys manifest, existing solely for availability. Mirrors cannot introduce keys; they can only withhold or serve stale records.",
+        "description": "A public HTTPS mirror of a private delegation root keys manifest, providing availability without authority.",
         "displayName": "Published Mirror",
         "icon": {
           "color": "#2D72D2",
@@ -1565,6 +1767,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PublishedMirror.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1625,24 +1839,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReachable": {
+          "isSynced": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsReachable",
-            "rid": "ri.PublishedMirror.isReachable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastSyncTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastSyncTimestamp",
-            "rid": "ri.PublishedMirror.lastSyncTimestamp",
+            "displayName": "IsSynced",
+            "rid": "ri.PublishedMirror.isSynced",
             "status": {
               "type": "active"
             },
@@ -1661,6 +1863,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PublishedMirror.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PublishedMirror.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "sourceRepository": {
             "dataType": {
               "type": "string"
@@ -1673,12 +1899,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "stalenessThresholdSeconds": {
+          "syncedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "StalenessThresholdSeconds",
-            "rid": "ri.PublishedMirror.stalenessThresholdSeconds",
+            "displayName": "SyncedAt",
+            "rid": "ri.PublishedMirror.syncedAt",
             "status": {
               "type": "active"
             },
@@ -1719,7 +1945,7 @@
     "RotationChain": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1728,28 +1954,28 @@
       },
       "linkTypes": [
         {
-          "apiName": "chainContainsKey",
+          "apiName": "rootKeys",
           "cardinality": "MANY",
-          "displayName": "chainContainsKey",
-          "linkTypeRid": "ri.RotationChain.chain-contains-key.DelegationRootKey",
+          "displayName": "rootKeys",
+          "linkTypeRid": "ri.RotationChain.contains-root-key.DelegationRootKey",
           "objectTypeApiName": "DelegationRootKey",
           "status": "ACTIVE"
         },
         {
-          "apiName": "chainTipPointsTo",
+          "apiName": "tipRecord",
           "cardinality": "MANY",
-          "displayName": "chainTipPointsTo",
-          "linkTypeRid": "ri.RotationChain.chain-tip-points-to.TipRecord",
+          "displayName": "tipRecord",
+          "linkTypeRid": "ri.RotationChain.points-to-tip.TipRecord",
           "objectTypeApiName": "TipRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "artifactBelongsToChain",
+          "apiName": "publishedMirror",
           "cardinality": "ONE",
-          "displayName": "artifactBelongsToChain",
+          "displayName": "publishedMirror",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KeyArtifact.artifact-belongs-to-chain.RotationChain",
-          "objectTypeApiName": "KeyArtifact",
+          "linkTypeRid": "ri.PublishedMirror.mirrors-chain.RotationChain",
+          "objectTypeApiName": "PublishedMirror",
           "status": "ACTIVE"
         }
       ],
@@ -1757,7 +1983,7 @@
         "aliases": [],
         "apiName": "RotationChain",
         "datasources": [],
-        "description": "An ordered, append-only sequence of delegation root keys forming a single delegation lineage, anchored at a genesis key.",
+        "description": "An ordered sequence of delegation root keys forming a single cryptographic rotation lineage.",
         "displayName": "Rotation Chain",
         "icon": {
           "color": "#2D72D2",
@@ -1767,12 +1993,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "chainLabel": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ChainLabel",
-            "rid": "ri.RotationChain.chainLabel",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RotationChain.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chainDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChainDigest",
+            "rid": "ri.RotationChain.chainDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chainLength": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ChainLength",
+            "rid": "ri.RotationChain.chainLength",
             "status": {
               "type": "active"
             },
@@ -1863,24 +2113,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRotationTimestamp": {
+          "lastVerifiedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRotationTimestamp",
-            "rid": "ri.RotationChain.lastRotationTimestamp",
+            "displayName": "LastVerifiedAt",
+            "rid": "ri.RotationChain.lastVerifiedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RecordCount",
-            "rid": "ri.RotationChain.recordCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RotationChain.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RotationChain.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1921,7 +2183,7 @@
     "TipRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1930,11 +2192,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "chainTipPointsTo",
+          "apiName": "rotationChains",
           "cardinality": "ONE",
-          "displayName": "chainTipPointsTo",
+          "displayName": "rotationChains",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RotationChain.chain-tip-points-to.TipRecord",
+          "linkTypeRid": "ri.RotationChain.points-to-tip.TipRecord",
           "objectTypeApiName": "RotationChain",
           "status": "ACTIVE"
         }
@@ -1943,7 +2205,7 @@
         "aliases": [],
         "apiName": "TipRecord",
         "datasources": [],
-        "description": "The tip.edn artifact representing the newest record's digest in a rotation chain. This is an unsigned hint used to locate the current chain head.",
+        "description": "The current tip (latest signed key) of a rotation chain, used for edge pinning and freshness checks.",
         "displayName": "Tip Record",
         "icon": {
           "color": "#2D72D2",
@@ -1953,12 +2215,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "chainPosition": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ChainPosition",
-            "rid": "ri.TipRecord.chainPosition",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TipRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2013,18 +2275,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fetchedTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FetchedTimestamp",
-            "rid": "ri.TipRecord.fetchedTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -2037,12 +2287,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSigned": {
+          "isPromoted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSigned",
-            "rid": "ri.TipRecord.isSigned",
+            "displayName": "IsPromoted",
+            "rid": "ri.TipRecord.isPromoted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TipRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promotedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PromotedAt",
+            "rid": "ri.TipRecord.promotedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TipRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2055,6 +2341,18 @@
             },
             "displayName": "TipDigest",
             "rid": "ri.TipRecord.tipDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tipSignature": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TipSignature",
+            "rid": "ri.TipRecord.tipSignature",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2389,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaseDelegationRootkeysGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kotobaseDelegationRootkeysGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotobase-delegation-rootkeys-to-repository-anchor.DelegationRootKey",
+          "objectTypeApiName": "DelegationRootKey",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaseDelegationRootkeysDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kotobaseDelegationRootkeysDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotobase-delegation-rootkeys-to-canonical-parent.DelegationRootKey",
+          "objectTypeApiName": "DelegationRootKey",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiKotobaseDelegationRootkeys",
-    "description": "Ontology for tracking biscuit delegation root key rotation chains, genesis key pinning, and published mirror integrity for the kotobase network-awai edge distribution system.",
-    "displayName": "Kotobase Delegation Root Keys",
+    "description": "Ontology for tracking biscuit delegation root key rotation chains, genesis key pinning, and published mirror artifacts in the kotobase network.",
+    "displayName": "Delegation Root Keys",
     "rid": "ri.ontology.main.ontology.network-awai-kotobase-delegation-rootkeys-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyChainIntegrity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chainLabel: {
-      displayName: 'ChainLabel';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chainDigest: {
+      displayName: 'ChainDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    chainLength: {
+      displayName: 'ChainLength';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +71,23 @@ export namespace verifyChainIntegrity {
       nullable: false;
       type: 'string';
     };
-    lastRotationTimestamp: {
-      displayName: 'LastRotationTimestamp';
+    lastVerifiedAt: {
+      displayName: 'LastVerifiedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    recordCount: {
-      displayName: 'RecordCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,14 @@ export namespace verifyChainIntegrity {
   };
 
   /**
-   * Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity.
+   * Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding.
    */
   export interface Params {
-    readonly chainLabel: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chainDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly chainLength?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +127,11 @@ export namespace verifyChainIntegrity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRotationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly recordCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyChainIntegrity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity.
+     * Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyChainIntegrity.Params,
@@ -132,13 +156,15 @@ export namespace verifyChainIntegrity {
 }
 
 /**
- * Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity.
+ * Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} chainLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} chainDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [chainLength]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} currentTipDigest
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -146,15 +172,16 @@ export namespace verifyChainIntegrity {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} genesisDigest
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRotationTimestamp]
- * @param {ActionParam.PrimitiveType<"integer">} [recordCount]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyChainIntegrity extends ActionDefinition<verifyChainIntegrity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyChainIntegrity';
-    description: "Walk the full rotation chain from genesis to tip, verifying each key's signature against its predecessor and confirming digest continuity.";
+    description: "Verify the cryptographic integrity of a rotation chain by checking each key's signature and predecessor binding.";
     displayName: 'Verify Chain Integrity';
     modifiedEntities: {
       RotationChain: {

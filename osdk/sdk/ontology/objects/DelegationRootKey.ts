@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RotationChain } from './RotationChain.js';
 import type { EdgePin } from './EdgePin.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +21,7 @@ import type {
 export namespace DelegationRootKey {
   export type PropertyKeys =
     | 'adrReference'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -26,15 +29,18 @@ export namespace DelegationRootKey {
     | 'governanceStatus'
     | 'isGenesis'
     | 'keyDigest'
+    | 'ontologyVerificationState'
     | 'predecessorDigest'
-    | 'rotationTimestamp'
+    | 'repositoryAnchorId'
     | 'signature'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly chainContainsKey: $SingleLinkAccessor<RotationChain>;
-    readonly edgePinsGenesis: $SingleLinkAccessor<EdgePin>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly edgePins: $SingleLinkAccessor<EdgePin>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly rotationChain: $SingleLinkAccessor<RotationChain>;
   }
 
   export interface Props {
@@ -44,6 +50,12 @@ export namespace DelegationRootKey {
      *   display name: 'AdrReference'
      */
     readonly adrReference: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,15 +101,21 @@ export namespace DelegationRootKey {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PredecessorDigest'
      */
     readonly predecessorDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RotationTimestamp'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rotationTimestamp: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +164,7 @@ export interface DelegationRootKey extends $ObjectTypeDefinition {
     strictProps: DelegationRootKey.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DelegationRootKey';
-    description: "A cryptographic root key in the biscuit delegation chain, identified by its SHA-256 digest. Each key is signed by its predecessor and names the predecessor's digest, forming an app";
+    description: 'A biscuit delegation root key record identified by its SHA-256 digest, representing a single entry in the rotation chain.';
     displayName: 'Delegation Root Key';
     icon: {
       type: 'blueprint';
@@ -155,14 +173,16 @@ export interface DelegationRootKey extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      chainContainsKey: $ObjectMetadata.Link<RotationChain, false>;
-      edgePinsGenesis: $ObjectMetadata.Link<EdgePin, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      edgePins: $ObjectMetadata.Link<EdgePin, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      rotationChain: $ObjectMetadata.Link<RotationChain, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,6 +194,12 @@ export interface DelegationRootKey extends $ObjectTypeDefinition {
        *   display name: 'AdrReference'
        */
       adrReference: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,15 +245,21 @@ export interface DelegationRootKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PredecessorDigest'
        */
       predecessorDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RotationTimestamp'
+       *   display name: 'RepositoryAnchorId'
        */
-      rotationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

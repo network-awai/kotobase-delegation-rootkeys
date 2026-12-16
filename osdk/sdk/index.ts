@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   DelegationRootKey,
   EdgePin,
+  RepositoryAnchor,
   KeyArtifact,
+  SekaiShushuDomain,
   PublishedMirror,
   RotationChain,
   TipRecord,

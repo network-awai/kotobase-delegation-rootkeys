@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KeyArtifact } from './KeyArtifact.js';
+import type { RotationChain } from './RotationChain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,33 @@ import type {
 
 export namespace PublishedMirror {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReachable'
-    | 'lastSyncTimestamp'
+    | 'isSynced'
     | 'mirrorUrl'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceRepository'
-    | 'stalenessThresholdSeconds'
+    | 'syncedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly mirrorHostsArtifact: KeyArtifact.ObjectSet;
+    readonly keyArtifacts: KeyArtifact.ObjectSet;
+    readonly mirroredChains: RotationChain.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +78,9 @@ export namespace PublishedMirror {
     /**
      *   property status: active
      *
-     *   display name: 'IsReachable'
+     *   display name: 'IsSynced'
      */
-    readonly isReachable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastSyncTimestamp'
-     */
-    readonly lastSyncTimestamp: $PropType['timestamp'] | undefined;
+    readonly isSynced: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +90,27 @@ export namespace PublishedMirror {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SourceRepository'
      */
     readonly sourceRepository: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StalenessThresholdSeconds'
+     *   display name: 'SyncedAt'
      */
-    readonly stalenessThresholdSeconds: $PropType['integer'] | undefined;
+    readonly syncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface PublishedMirror extends $ObjectTypeDefinition {
     strictProps: PublishedMirror.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PublishedMirror';
-    description: 'A public HTTPS mirror of a private delegation rootkeys manifest, existing solely for availability. Mirrors cannot introduce keys; they can only withhold or serve stale records.';
+    description: 'A public HTTPS mirror of a private delegation root keys manifest, providing availability without authority.';
     displayName: 'Published Mirror';
     icon: {
       type: 'blueprint';
@@ -146,18 +162,25 @@ export interface PublishedMirror extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      mirrorHostsArtifact: $ObjectMetadata.Link<KeyArtifact, true>;
+      keyArtifacts: $ObjectMetadata.Link<KeyArtifact, true>;
+      mirroredChains: $ObjectMetadata.Link<RotationChain, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +214,9 @@ export interface PublishedMirror extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReachable'
+       *   display name: 'IsSynced'
        */
-      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastSyncTimestamp'
-       */
-      lastSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isSynced: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +226,27 @@ export interface PublishedMirror extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SourceRepository'
        */
       sourceRepository: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StalenessThresholdSeconds'
+       *   display name: 'SyncedAt'
        */
-      stalenessThresholdSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

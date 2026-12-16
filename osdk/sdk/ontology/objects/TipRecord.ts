@@ -17,29 +17,32 @@ import type {
 
 export namespace TipRecord {
   export type PropertyKeys =
-    | 'chainPosition'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fetchedTimestamp'
     | 'governanceStatus'
-    | 'isSigned'
+    | 'isPromoted'
+    | 'ontologyVerificationState'
+    | 'promotedAt'
+    | 'repositoryAnchorId'
     | 'tipDigest'
+    | 'tipSignature'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly chainTipPointsTo: $SingleLinkAccessor<RotationChain>;
+    readonly rotationChains: $SingleLinkAccessor<RotationChain>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChainPosition'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chainPosition: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +70,45 @@ export namespace TipRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FetchedTimestamp'
-     */
-    readonly fetchedTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSigned'
+     *   display name: 'IsPromoted'
      */
-    readonly isSigned: $PropType['boolean'] | undefined;
+    readonly isPromoted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromotedAt'
+     */
+    readonly promotedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TipDigest'
      */
     readonly tipDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TipSignature'
+     */
+    readonly tipSignature: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface TipRecord extends $ObjectTypeDefinition {
     strictProps: TipRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'TipRecord';
-    description: "The tip.edn artifact representing the newest record's digest in a rotation chain. This is an unsigned hint used to locate the current chain head.";
+    description: 'The current tip (latest signed key) of a rotation chain, used for edge pinning and freshness checks.';
     displayName: 'Tip Record';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface TipRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      chainTipPointsTo: $ObjectMetadata.Link<RotationChain, false>;
+      rotationChains: $ObjectMetadata.Link<RotationChain, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,9 @@ export interface TipRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChainPosition'
+       *   display name: 'CanonicalTargetId'
        */
-      chainPosition: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +205,45 @@ export interface TipRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FetchedTimestamp'
-       */
-      fetchedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSigned'
+       *   display name: 'IsPromoted'
        */
-      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPromoted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromotedAt'
+       */
+      promotedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TipDigest'
        */
       tipDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TipSignature'
+       */
+      tipSignature: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteTipRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    chainPosition: {
-      displayName: 'ChainPosition';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,26 +41,44 @@ export namespace promoteTipRecord {
       nullable: false;
       type: 'string';
     };
-    fetchedTimestamp: {
-      displayName: 'FetchedTimestamp';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isSigned: {
-      displayName: 'IsSigned';
+    isPromoted: {
+      displayName: 'IsPromoted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedAt: {
+      displayName: 'PromotedAt';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     tipDigest: {
       displayName: 'TipDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    tipSignature: {
+      displayName: 'TipSignature';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,10 +98,10 @@ export namespace promoteTipRecord {
   };
 
   /**
-   * Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position.
+   * Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest.
    */
   export interface Params {
-    readonly chainPosition?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +111,19 @@ export namespace promoteTipRecord {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fetchedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSigned: ActionParam.PrimitiveType<'boolean'>;
+    readonly isPromoted?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly promotedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tipDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly tipSignature: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace promoteTipRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position.
+     * Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteTipRecord.Params,
@@ -124,28 +148,31 @@ export namespace promoteTipRecord {
 }
 
 /**
- * Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position.
+ * Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [chainPosition]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} fetchedTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isSigned
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPromoted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} promotedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} tipDigest
+ * @param {ActionParam.PrimitiveType<"string">} tipSignature
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteTipRecord extends ActionDefinition<promoteTipRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteTipRecord';
-    description: 'Update the tip record to point to a newer chain head after a verified rotation, ensuring edges can locate the current chain position.';
+    description: "Promote a tip record to become the current tip of its rotation chain, updating the chain's currentTipDigest.";
     displayName: 'Promote Tip Record';
     modifiedEntities: {
       TipRecord: {

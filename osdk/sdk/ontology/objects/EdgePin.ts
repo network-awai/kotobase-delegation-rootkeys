@@ -17,24 +17,32 @@ import type {
 
 export namespace EdgePin {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'edgeNodeId'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fetchEndpoint'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'pinnedGenesisDigest'
-    | 'pinTimestamp'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'pinnedDigest'
+    | 'pinSetAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly edgePinsGenesis: DelegationRootKey.ObjectSet;
+    readonly pinnedRootKey: DelegationRootKey.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +76,39 @@ export namespace EdgePin {
     /**
      *   property status: active
      *
-     *   display name: 'FetchEndpoint'
-     */
-    readonly fetchEndpoint: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsActive'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinnedGenesisDigest'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pinnedGenesisDigest: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PinTimestamp'
+     *   display name: 'PinnedDigest'
      */
-    readonly pinTimestamp: $PropType['timestamp'] | undefined;
+    readonly pinnedDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PinSetAt'
+     */
+    readonly pinSetAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface EdgePin extends $ObjectTypeDefinition {
     strictProps: EdgePin.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgePin';
-    description: 'A pinned genesis key digest held by an edge node. The edge pins only the genesis value, not the current key, enabling safe rotation without config changes.';
+    description: 'A pinned genesis key digest at an edge node, establishing the trust anchor for key verification.';
     displayName: 'Edge Pin';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface EdgePin extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      edgePinsGenesis: $ObjectMetadata.Link<DelegationRootKey, true>;
+      pinnedRootKey: $ObjectMetadata.Link<DelegationRootKey, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +211,39 @@ export interface EdgePin extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FetchEndpoint'
-       */
-      fetchEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsActive'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinnedGenesisDigest'
+       *   display name: 'OntologyVerificationState'
        */
-      pinnedGenesisDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PinTimestamp'
+       *   display name: 'PinnedDigest'
        */
-      pinTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      pinnedDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PinSetAt'
+       */
+      pinSetAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
